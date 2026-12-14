@@ -82,22 +82,22 @@ async function getShell(host) {
 }
 
 // Fill the page shell: replace the head tags, and put readable content inside #root.
-// data-rh lets react-helmet-async replace these tags cleanly once the app loads.
+// data-ssr marks these tags so src/main.jsx can remove them once the app sets its own.
 export async function renderPage(req, { title, description, path, image, type = 'website', schema, content }) {
     const host = req.headers['x-forwarded-host'] || req.headers.host || 'www.newenergyinitiative.com'
     let html = await getShell(host)
     const url = `${SITE_URL}${path}`
     const tags = [
         `<title>${esc(title)}</title>`,
-        `<meta data-rh="true" name="description" content="${esc(description)}">`,
-        `<link data-rh="true" rel="canonical" href="${esc(url)}">`,
-        `<meta data-rh="true" property="og:type" content="${type}">`,
-        `<meta data-rh="true" property="og:title" content="${esc(title)}">`,
-        `<meta data-rh="true" property="og:description" content="${esc(description)}">`,
-        `<meta data-rh="true" property="og:url" content="${esc(url)}">`,
-        `<meta data-rh="true" property="og:site_name" content="New Energy Initiative">`,
-        image ? `<meta data-rh="true" property="og:image" content="${esc(image)}">` : '',
-        `<meta data-rh="true" name="twitter:card" content="summary_large_image">`,
+        `<meta data-ssr name="description" content="${esc(description)}">`,
+        `<link data-ssr rel="canonical" href="${esc(url)}">`,
+        `<meta data-ssr property="og:type" content="${type}">`,
+        `<meta data-ssr property="og:title" content="${esc(title)}">`,
+        `<meta data-ssr property="og:description" content="${esc(description)}">`,
+        `<meta data-ssr property="og:url" content="${esc(url)}">`,
+        `<meta data-ssr property="og:site_name" content="New Energy Initiative">`,
+        image ? `<meta data-ssr property="og:image" content="${esc(image)}">` : '',
+        `<meta data-ssr name="twitter:card" content="summary_large_image">`,
         schema ? `<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>` : '',
     ].join('\n    ')
     html = html.replace(/<title>[^<]*<\/title>/, tags)
